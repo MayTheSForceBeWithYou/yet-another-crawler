@@ -1,0 +1,59 @@
+site_name: microsoft-graph
+profile: microsoft_learn
+
+seed_urls:
+  - "https://learn.microsoft.com/en-us/graph/overview"
+
+url_rules:
+  allowed_domains:
+    - learn.microsoft.com
+  include:
+    - "^https://learn\\.microsoft\\.com/en-us/graph"
+#  exclude:
+#    - "/azure/devops/boards/"
+#    - "/azure/devops/pipelines/"
+#    - "\\?view="
+#    - "#"
+
+navigation:
+  strategy: toc   # toc | in_page_links | sitemap
+  toc_selector: "li[role='treeitem'] a"
+
+extraction:
+  preferred: copy_markdown   # copy_markdown | html_to_md
+  content_ready_selector: "h1, main article, div#main-content, main .content"
+  copy_markdown:
+    overflow_button_selector: "summary[aria-label='More actions']"
+    button_selector: "button[data-copy-markdown]"
+  html_to_md:
+    article_selector: "main article, div#main-content, main .content"
+    remove_selectors:
+      - "nav"
+      - ".feedback-section"
+      - ".page-action-holder"
+      - "footer"
+      - ".social-links-list"
+      - "#comments"
+
+postprocess:
+  # Strip the internal MS Learn YAML metadata block included in Copy Markdown output
+  strip_embedded_frontmatter: true
+  # Strip version-history noise not useful to an agent
+  strip_sections:
+    - "Other Supported Versions"
+  # Strip browser-tab suffix from H1 headings: "Title - Site Name | Microsoft Learn"
+  strip_h1_suffix: " - .+ \\| Microsoft Learn"
+
+output:
+  path_naming: slug   # slug | hash
+  max_filename_length: 120
+
+crawl:
+  concurrency: 5
+  max_pages: 2000
+  page_timeout_ms: 30000
+  goto_timeout_ms: 60000
+  retry:
+    max_attempts: 3
+    backoff_base_ms: 1000
+    backoff_max_ms: 30000
